@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Omou | Srivasu</title>
+  <meta name="description" content="My best quotes, images and videos">
+
+  <!-- Same fonts + shared styles as the homepage -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles/styles.css">
+
+  <!-- Only what Omou needs on top of the shared styles -->
+  <style>
+    .controls {
+      margin-bottom: 18px;
+    }
+
+    #search {
+      width: 100%;
+      padding: 11px 16px;
+      font: inherit;
+      font-size: 15px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .chips {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+
+    .chips::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      flex: none;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font: inherit;
+      font-size: 14px;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .chip[aria-pressed="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .count {
+      margin: 8px 2px 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .card.omou {
+      padding: 0;
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card.omou.open {
+      grid-column: 1 / -1;
+      cursor: default;
+      transform: none;
+    }
+
+    .media {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      background: var(--border);
+    }
+
+    .card.omou.open .media {
+      max-height: 70vh;
+    }
+
+    .media img,
+    .media iframe {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      border: 0;
+    }
+
+    .play {
+      position: absolute;
+      inset: 0;
+      margin: auto;
+      width: 56px;
+      height: 56px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, .65);
+      color: #fff;
+      font-size: 22px;
+    }
+
+    .body {
+      padding: 16px 20px 20px;
+    }
+
+    .type {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .card.omou h3 {
+      margin: 4px 0 6px;
+    }
+
+    .card.omou .text p {
+      margin: 0 0 6px;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card.omou .text ul {
+      margin: 0 0 6px;
+      padding-left: 20px;
+    }
+
+    .card.omou .text li {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin: 2px 0;
+    }
+
+    /* Collapsed card: show only the first 3 bullets */
+    .card.omou:not(.open) .text li:nth-child(n+4) {
+      display: none;
+    }
+
+    .card.omou.open .text p,
+    .card.omou.open .text li {
+      font-size: 16px;
+      color: var(--text);
+      display: list-item;
+    }
+
+    .card.omou.open .text p {
+      display: block;
+    }
+
+    .card.omou .source {
+      display: none;
+      margin: 10px 0 0;
+      font-size: 13px;
+    }
+
+    .card.omou.open .source {
+      display: block;
+    }
+
+    .empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      color: var(--text-muted);
+      padding: 40px 0;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Same header as homepage (sticky via shared styles.css) -->
+  <header>
+    <nav class="nav" aria-label="Main navigation">
+      <a href="https://grow.srivasu.com/">
+        <img src="/images/career.webp" alt="Career resources" width="32" height="32" loading="lazy">
+        Career
+      </a>
+      <a href="https://money.srivasu.com/">
+        <img src="/images/finance.webp" alt="Finance resources" width="32" height="32" loading="lazy">
+        Finance
+      </a>
+      <a href="https://wellness.srivasu.com/">
+        <img src="/images/health.webp" alt="Health resources" width="32" height="32" loading="lazy">
+        Health
+      </a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>Omou</h1>
+      <p>Quotes • Images • Videos — my best, in one place</p>
+    </section>
+
+    <section class="controls">
+      <input id="search" type="search" placeholder="Search quotes, titles, sources..." aria-label="Search">
+      <div class="chips" id="chips" role="group" aria-label="Filter by type"></div>
+      <div class="count" id="count"></div>
+    </section>
+
+    <section class="grid" id="grid"></section>
+  </main>
+
+  <!-- Same footer as homepage -->
+  <footer>
+    <div>
+      <a href="https://srinalla.wordpress.com/">Tech Blog</a>
+      <a href="https://github.com/srinivasu-nalla/DBA_srivasu#readme">Tech Learnings</a>
+      <a href="https://project.srivasu.com/">Projects</a>
+    </div>
+    <div class="copy" id="year"></div>
+  </footer>
+
+  <button class="toggle" onclick="toggleTheme()" aria-label="Toggle dark mode">🌙</button>
+
+  <!-- Reused from the homepage: toggleTheme(), loadTheme(), setYear(), debounce() -->
+  <script src="/js/utils.js"></script>
+  <script src="/js/script.js" defer></script>
+
+  <script>
+    (function () {
+      // Chip order. Any new type found in data.json is added automatically at the end.
+      var TYPES = ["Motivation", "Life", "Work / Career", "Health", "Money"];
+      var items = [], active = "All", query = "";
+      var grid = document.getElementById("grid");
+      var chipsEl = document.getElementById("chips");
+      var countEl = document.getElementById("count");
+
+      function ytId(url) {
+        var m = String(url || "").match(/(?:youtu\.be\/|v=|\/embed\/|\/shorts\/)([A-Za-z0-9_-]{11})/);
+        return m ? m[1] : "";
+      }
+      function el(tag, cls, text) {
+        var n = document.createElement(tag);
+        if (cls) n.className = cls;
+        if (text) n.textContent = text;
+        return n;
+      }
+
+      function buildChips() {
+        var types = TYPES.slice();
+        items.forEach(function (i) { if (i.type && types.indexOf(i.type) < 0) types.push(i.type); });
+        ["All"].concat(types).forEach(function (t) {
+          var b = el("button", "chip", t);
+          b.type = "button";
+          b.setAttribute("aria-pressed", t === active ? "true" : "false");
+          b.onclick = function () {
+            active = t;
+            Array.prototype.forEach.call(chipsEl.children, function (c) {
+              c.setAttribute("aria-pressed", c.textContent === t ? "true" : "false");
+            });
+            render();
+          };
+          chipsEl.appendChild(b);
+        });
+      }
+
+      // Thumbnail first; the YouTube iframe is created only when ▶ is clicked.
+      function mediaFor(item) {
+        var id = ytId(item.youtube);
+        var src = item.image || (id ? "https://img.youtube.com/vi/" + id + "/hqdefault.jpg" : "");
+        if (!src) return null;
+        var wrap = el("div", "media");
+        var img = el("img");
+        img.src = src; img.alt = item.title || ""; img.loading = "lazy";
+        wrap.appendChild(img);
+        if (id) {
+          var play = el("button", "play", "▶");
+          play.type = "button";
+          play.setAttribute("aria-label", "Play video");
+          play.onclick = function (e) {
+            e.stopPropagation();
+            var f = document.createElement("iframe");
+            f.src = "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1&rel=0";
+            f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+            f.allowFullscreen = true;
+            f.title = item.title || "YouTube video";
+            wrap.innerHTML = "";
+            wrap.appendChild(f);
+          };
+          wrap.appendChild(play);
+        }
+        return wrap;
+      }
+
+      // text can be a string or an array.
+      //  - array: every element is a bullet
+      //  - string: lines starting with "- " become bullets, other lines are paragraphs
+      function renderText(text) {
+        var box = el("div", "text");
+        var isArr = Array.isArray(text);
+        var lines = isArr ? text : String(text || "").split("\n");
+        var ul = null;
+        lines.forEach(function (line) {
+          line = String(line).trim();
+          if (!line) return;
+          var m = line.match(/^[-•*]\s+(.*)$/);
+          if (isArr || m) {
+            if (!ul) { ul = el("ul"); box.appendChild(ul); }
+            ul.appendChild(el("li", "", m ? m[1] : line));
+          } else {
+            ul = null;
+            box.appendChild(el("p", "", line));
+          }
+        });
+        return box;
+      }
+
+      function makeCard(item) {
+        var card = el("article", "card omou");
+        card.tabIndex = 0;
+        card.setAttribute("aria-expanded", "false");
+        var m = mediaFor(item);
+        if (m) card.appendChild(m);
+        var body = el("div", "body");
+        body.appendChild(el("span", "type", item.type || ""));
+        body.appendChild(el("h3", "", item.title || ""));
+        body.appendChild(renderText(item.text));
+        if (item.source) body.appendChild(el("p", "source", "— " + item.source));
+        card.appendChild(body);
+
+        function toggle() {
+          var open = card.classList.toggle("open");
+          card.setAttribute("aria-expanded", open ? "true" : "false");
+          if (open) card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+        card.onclick = function (e) {
+          if (card.classList.contains("open") && e.target.closest(".media, .text, .source")) return;
+          toggle();
+        };
+        card.onkeydown = function (e) {
+          if (e.target === card && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); toggle(); }
+        };
+        return card;
+      }
+
+      function render() {
+        var q = query.trim().toLowerCase();
+        var list = items.filter(function (i) {
+          if (active !== "All" && i.type !== active) return false;
+          return !q || [i.title, [].concat(i.text || "").join(" "), i.source, i.type].join(" ").toLowerCase().indexOf(q) >= 0;
+        });
+        grid.innerHTML = "";
+        if (!list.length) grid.appendChild(el("p", "empty", "Nothing found."));
+        list.forEach(function (i) { grid.appendChild(makeCard(i)); });
+        countEl.textContent = list.length + (list.length === 1 ? " item" : " items");
+      }
+
+      document.getElementById("search").addEventListener("input", debounce(function (e) {
+        query = e.target.value;
+        render();
+      }, 150));
+
+      fetch("data.json")
+        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+        .then(function (data) { items = data; buildChips(); render(); })
+        .catch(function (err) {
+          grid.appendChild(el("p", "empty", "Could not load data.json (" + err.message + "). Check the JSON for typos."));
+        });
+    })();
+  </script>
+</body>
+
+</html>
