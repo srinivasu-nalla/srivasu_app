@@ -179,6 +179,19 @@
       color: var(--text-muted);
       padding: 40px 0;
     }
+
+    .url-link {
+      display: inline-block;
+      margin-top: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .url-link:hover {
+      text-decoration: underline;
+    }
   </style>
 </head>
 
@@ -333,6 +346,14 @@
         body.appendChild(el("h3", "", item.title || ""));
         body.appendChild(renderText(item.text));
         if (item.source) body.appendChild(el("p", "source", "— " + item.source));
+        if (item.url) {
+          var a = el("a", "url-link", item.urlLabel || "Read more →");
+          a.href = item.url;
+          a.target = "_blank";
+          a.rel = "noopener";
+          a.onclick = function (e) { e.stopPropagation(); };
+          body.appendChild(a);
+        }
         card.appendChild(body);
 
         function toggle() {
